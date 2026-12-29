@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mastermoh0 World — Interactive 3D Developer Portfolio · Muhammad Al-Amin Ibrahim</title>
+  <meta
+    name="description"
+    content="Explore Muhammad Al-Amin Ibrahim's (@Mastermoh0) interactive 3D developer island. Drive a luxury SUV across 5 handcrafted project cities with deep swimming-fish waters, living nature, day/night sky, cabin music, achievements, and interactive architecture breakdowns."
+  />
+  <meta name="theme-color" content="#0f241d" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Mastermoh0 World — Interactive 3D Developer Portfolio" />
+  <meta property="og:description" content="Drive a luxury SUV across 5 handcrafted 3D project cities by Muhammad Al-Amin Ibrahim (@Mastermoh0). Built 100% free with Three.js." />
+  <meta property="og:image" content="./assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mastermoh0 World — Interactive 3D Developer Portfolio" />
+  <meta name="twitter:description" content="Explore @Mastermoh0's 5 real software engineering projects in a living, drivable 3D island." />
+  <meta name="twitter:image" content="./assets/og-preview.jpg" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='16' fill='%230f241d'/%3E%3Crect x='5' y='5' width='54' height='54' rx='12' stroke='%23d5ef86' stroke-opacity='0.35' stroke-width='2'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23d5ef86'%3EM0%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Fullscreen WebGL Canvas -->
+  <div id="canvasHost" class="canvas-host" aria-label="Mastermoh0 interactive 3D driving island"></div>
+
+  <!-- Subtle Floating NOW PLAYING Music Pill (Matches Bruno Simon Showcase!) -->
+  <div id="nowPlayingPill" class="now-playing-pill" aria-live="polite" aria-hidden="true">
+    <span class="np-kicker">NOW PLAYING</span>
+    <strong id="nowPlayingTrack">CABIN SERENADE</strong>
+  </div>
+
+  <!-- Active Island Circuit Time-Trial HUD (Only visible while racing!) -->
+  <div id="circuitHud" class="circuit-hud" aria-hidden="true">
+    <span class="circuit-badge">🏁 CIRCUIT</span>
+    <strong id="circuitGateText">GATE 1 / 8</strong>
+    <span id="circuitTimeText" class="mono">00:00.000</span>
+    <button id="circuitAbortBtn" class="circuit-abort" title="Cancel time trial">&times;</button>
+  </div>
+
+  <!-- Transient Achievement / Easter Egg Toast -->
+  <div id="achievementToast" class="achievement-toast" aria-live="polite" aria-hidden="true">
+    <span class="toast-badge" id="toastBadge">★ ACHIEVEMENT</span>
+    <strong id="toastTitle">STRIKE!</strong>
+    <span id="toastDesc">You knocked down the plaza pins!</span>
+  </div>
+
+  <!-- Ultra-Clean Minimalist Corner Actions (Top-Right: ☰ Hamburger Menu + 📍 Island Map) -->
+  <div class="corner-actions">
+    <button id="menuToggleBtn" class="corner-btn" aria-label="Open menu & settings" aria-expanded="false" title="Menu, Options & Achievements (Esc)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+    <button id="openMapBtn" class="corner-btn corner-btn-accent" aria-label="Open Interactive Island Map (M)" title="Island Map & Quick Travel (M)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11Z" />
+        <circle cx="12" cy="10" r="2.3" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Compact Illustrated Island Mini-Map (Bottom-Right on Desktop, Bottom-Center on Mobile) -->
+  <aside class="minimap-card" id="minimapCard" title="Click or press M for Interactive Island Map">
+    <canvas id="minimapCanvas" width="164" height="164"></canvas>
+    <div class="minimap-footer">
+      <span id="zoneStatus">MOH SQUARE</span>
+      <span id="speedReadout">0 KM/H</span>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       SPLIT-PANE GAME MENU MODAL (Inspired by Bruno Simon Showcase!)
+       7 Icon Tabs: Home · Options · Controls · Achievements · Circuit · Whispers · Behind the Scenes
+       ============================================================ -->
+  <div class="game-menu-overlay" id="gameMenuOverlay" aria-hidden="true" role="dialog" aria-label="Mastermoh0 World Menu">
+    <div class="game-menu-shell">
+      <!-- Top Tab Bar aligned over Right Pane + Crimson Close Button -->
+      <div class="gm-topbar">
+        <div class="gm-tabs" role="tablist">
+          <button class="gm-tab is-active" data-tab="home" role="tab" title="Home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5.5 9.5V20h13V9.5" />
+            </svg>
+          </button>
+          <button class="gm-tab" data-tab="options" role="tab" title="Options & Audio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+          <button class="gm-tab" data-tab="controls" role="tab" title="Controls">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="7" width="19" height="10" rx="5" />
+              <path d="M7.5 10v4M5.5 12h4" />
+              <circle cx="15.5" cy="11" r="0.8" fill="currentColor" />
+              <circle cx="17.8" cy="13" r="0.8" fill="currentColor" />
+            </svg>
+          </button>
+          <button class="gm-tab" data-tab="achievements" role="tab" title="Achievements & SUV Paint Rewards">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 21h8M12 17v4" />
+              <path d="M7 4h10v6a5 5 0 0 1-10 0V4Z" />
+              <path d="M7 6H4.5a1.5 1.5 0 0 0 0 3H7M17 6h2.5a1.5 1.5 0 0 1 0 3H17" />
+            </svg>
+          </button>
+          <button class="gm-tab" data-tab="circuit" role="tab" title="Island Circuit Time Trial">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 3v5M12 16v5" />
+            </svg>
+          </button>
+          <button class="gm-tab" data-tab="whisper" role="tab" title="Leave a Whisper Beacon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z" />
+            </svg>
+          </button>
+          <button class="gm-tab" data-tab="about" role="tab" title="Behind the Scenes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+              <circle cx="12" cy="17.5" r="0.8" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+        <button id="menuCloseBtn" class="gm-close-btn" aria-label="Close menu">&times;</button>
+      </div>
+
+      <!-- Split-Pane Modal Body -->
+      <div class="gm-body">
+        <!-- Left Illustrated Diorama Stage (Updates dynamically per tab!) -->
+        <div class="gm-visual-pane" id="gmVisualPane"></div>
+
+        <!-- Right Interactive Content Pane -->
+        <div class="gm-content-pane" id="gmContentPane"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contextual Drive-In Landmark Prompt (Only visible when parked on a pad) -->
+  <div id="zonePrompt" class="zone-prompt" aria-live="polite" aria-hidden="true">
+    <div class="zone-prompt-meta">
+      <span class="zone-dot" id="promptDot"></span>
+      <div>
+        <div class="zone-prompt-kicker" id="promptKicker">SCHOOLAMA CAMPUS</div>
+        <div class="zone-prompt-title" id="promptTitle">PostgreSQL &amp; Prisma Data Vault</div>
+      </div>
+    </div>
+    <button id="enterZoneBtn" class="btn-lime-pill">
+      <span>Inspect</span>
+      <kbd>E</kbd>
+    </button>
+  </div>
+
+  <!-- Mobile / Touch Virtual Joystick & Action Pedals -->
+  <div class="touch-controls" id="touchControls" aria-label="Mobile SUV driving controls">
+    <div class="joystick-zone" id="joystickBase">
+      <div class="joystick-ring"></div>
+      <div class="joystick-arrows" aria-hidden="true">
+        <span class="ja-n">▲</span>
+        <span class="ja-s">▼</span>
+        <span class="ja-w">◀</span>
+        <span class="ja-e">▶</span>
+      </div>
+      <div class="joystick-knob" id="joystickKnob"></div>
+    </div>
+
+    <div class="touch-pedals">
+      <div class="pedal-row">
+        <button type="button" class="pedal-btn pedal-jump" id="touchJumpBtn">JUMP</button>
+        <button type="button" class="pedal-btn pedal-boost" id="touchBoostBtn">BOOST</button>
+      </div>
+      <div class="pedal-row">
+        <button type="button" class="pedal-btn pedal-rev" id="touchRevBtn">REV</button>
+        <button type="button" class="pedal-btn pedal-brake" id="touchBrakeBtn">DRIFT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Island World Map & Quick-Travel Atlas (Bruno Simon Diamond Map!) -->
+  <div class="atlas-overlay" id="atlasOverlay" aria-hidden="true" role="dialog" aria-label="Interactive Island Map & Quick Travel">
+    <div class="atlas-card">
+      <div class="atlas-head">
+        <div>
+          <span class="atlas-kicker">INTERACTIVE ISLAND ATLAS · CLICK ANY ◆ DIAMOND TO TELEPORT</span>
+          <h2>Explore <em>Mastermoh0 Island.</em></h2>
+        </div>
+        <button class="drawer-close" id="atlasClose" aria-label="Close Island Atlas">&times;</button>
+      </div>
+      <div class="atlas-layout">
+        <div class="atlas-visual-map">
+          <canvas id="atlasMapCanvas" width="440" height="440"></canvas>
+          <div class="atlas-map-hint" id="atlasHoverHint">Click any white ◆ diamond on the island to teleport instantly</div>
+        </div>
+        <div class="atlas-body" id="atlasBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Landmark Engineering Inspector Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  <aside class="studio-drawer" id="studioDrawer" aria-hidden="true" aria-label="Landmark architecture inspector">
+    <div class="drawer-head">
+      <span class="drawer-kicker" id="drawerKicker">SCHOOLAMA CAMPUS</span>
+      <button class="drawer-close" id="drawerClose" aria-label="Close inspector">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- First-Load Welcome Overlay -->
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-card">
+      <span class="intro-kicker">GITHUB.COM/MASTERMOH0 · LIVING 3D ISLAND PORTFOLIO</span>
+      <h1>Welcome to<br /><em>Mastermoh0 Island.</em></h1>
+      <p>
+        Cruise a luxury SUV across 5 handcrafted project cities surrounded by deep fish-filled waters, wind-flowing grass, soaring birds, drifting blossom petals, and serene acoustic cabin music.
+      </p>
+      <div class="intro-controls-preview">
+        <div><strong>Drive &amp; Stunts</strong><span>WASD/Arrows · Shift Nitro · F Jump · Space Drift · H Horn</span></div>
+        <div><strong>Free Camera</strong><span>Drag anywhere to orbit 360° · Scroll/Pinch to zoom</span></div>
+        <div><strong>Quick Travel</strong><span>Tap the Island Map or press M to teleport</span></div>
+        <div><strong>Game Menu</strong><span>Options, Achievements, Circuit &amp; Whispers live in ☰</span></div>
+      </div>
+      <button id="startDriveBtn" class="btn-start-drive">
+        <span>Enter the SUV &amp; Start Cabin Music</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
