@@ -1,5 +1,7 @@
 # Mastermoh0 World — Interactive 3D Developer Portfolio
 
+**Live Site:** [https://mastermoh0-world.vercel.app](https://mastermoh0-world.vercel.app)
+
 An interactive, gamified 3D island portfolio built **100% free** with vanilla **Three.js (WebGL)**, procedural pixel-texel textures, native **Web Audio API**, and zero heavy frameworks.
 
 Cruise a luxury SUV across **5 handcrafted project cities** representing real repositories from [@Mastermoh0](https://github.com/Mastermoh0):
