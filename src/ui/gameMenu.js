@@ -336,8 +336,8 @@ export function createGameMenu(api) {
         controlsSubTab === 'keyboard'
           ? [
               ['WASD or ARROWS', 'Drive & Reverse'],
+              ['W + SPACE (or S) + A/D', 'GTA Sports Powerslide Drift'],
               ['SHIFT', 'Nitro Boost'],
-              ['SPACE', 'Handbrake Drift'],
               ['F', 'Hydraulic Jump'],
               ['E or ENTER', 'Inspect Landmark / Map'],
               ['M', 'Open Island Map'],

@@ -228,6 +228,11 @@ const CAM_LABELS = { iso: 'ISO', chase: 'CHASE', top: 'TOP' };
 
 const driveState = {
   speed: 0,
+  vx: 0,
+  vz: 0,
+  lateralSpeed: 0,
+  driftCharge: 0,
+  driftBoostTimer: 0,
   steer: 0,
   y: 0,
   vy: 0,
@@ -323,6 +328,11 @@ function teleportSUV(x, z, heading = Math.PI, openLm = null) {
   suv.root.position.set(x, 0.35, z);
   suv.root.rotation.y = heading;
   driveState.speed = 0;
+  driveState.vx = 0;
+  driveState.vz = 0;
+  driveState.lateralSpeed = 0;
+  driveState.driftCharge = 0;
+  driveState.driftBoostTimer = 0;
   driveState.steer = 0;
   driveState.y = 0.35;
   driveState.vy = 0;
@@ -757,19 +767,17 @@ function resolveStaticCollisions() {
     }
   }
 
-  // Smooth Wall-Sliding Response: removes ONLY head-on inward speed — NEVER gets stuck on glancing walls!
+  // Smooth Wall-Sliding Response: removes ONLY head-on inward velocity component — preserves drift momentum cleanly!
   if (hitAny) {
     const nLen = Math.hypot(hitNormalX, hitNormalZ);
     if (nLen > 1e-4) {
       const nx = hitNormalX / nLen;
       const nz = hitNormalZ / nLen;
-      const vx = sinH * driveState.speed;
-      const vz = cosH * driveState.speed;
-      const inward = vx * nx + vz * nz;
+      const inward = driveState.vx * nx + driveState.vz * nz;
       if (inward < 0) {
-        // Reduce speed proportionally to head-on angle (glancing scrapes keep moving smoothly!)
-        const impactRatio = Math.abs(inward) / Math.max(1, Math.abs(driveState.speed));
-        driveState.speed *= Math.max(0.15, 1 - impactRatio * 0.85);
+        driveState.vx -= nx * inward * 1.15;
+        driveState.vz -= nz * inward * 1.15;
+        driveState.speed = driveState.vx * sinH + driveState.vz * cosH;
       }
     }
   }
@@ -782,10 +790,16 @@ function updatePhysics(dt, elapsed, nightFactor) {
   const paused = introOpen || inspector.isOpen() || atlas.isAtlasOpen() || gameMenu.isOpen();
   const pad = paused ? null : input.pollGamepad(dt);
 
-  const braking = !paused && (input.keys.brake || input.joy.brake || (pad && pad.brake));
+  const handbrake = !paused && (input.keys.brake || input.joy.brake || (pad && pad.brake));
+  const dualPedalDrift = !paused && input.keys.up && input.keys.down;
+  const driftInput = handbrake || dualPedalDrift;
   const mobileReversing = !paused && input.joy.reverse;
   if (overclockTimer > 0) overclockTimer = Math.max(0, overclockTimer - dt);
-  const boosting = !paused && !mobileReversing && (input.keys.boost || input.joy.boost || (pad && pad.boost) || overclockTimer > 0);
+  if (driveState.driftBoostTimer > 0) driveState.driftBoostTimer = Math.max(0, driveState.driftBoostTimer - dt);
+  const boosting =
+    !paused &&
+    !mobileReversing &&
+    (input.keys.boost || input.joy.boost || (pad && pad.boost) || overclockTimer > 0 || driveState.driftBoostTimer > 0);
 
   // Check Current Water Depth Submersion!
   const submersion = THREE.MathUtils.clamp((world.WATER_Y - driveState.y) / 1.65, 0, 1);
@@ -824,8 +838,13 @@ function updatePhysics(dt, elapsed, nightFactor) {
         throttle = input.joy.mag * (Math.abs(diff) > 2.15 ? 0.35 : 1.0);
       }
     } else {
-      if (input.keys.up || boosting) throttle += 1;
-      if (input.keys.down) throttle -= 1;
+      if (dualPedalDrift) {
+        // Holding BOTH Gas (W) + Brake (S) + Steer triggers GTA Sports Drifting!
+        throttle = 1;
+      } else {
+        if (input.keys.up || boosting) throttle += 1;
+        if (input.keys.down) throttle -= 1;
+      }
       if (input.keys.left) steerInput += 1;
       if (input.keys.right) steerInput -= 1;
     }
@@ -833,28 +852,75 @@ function updatePhysics(dt, elapsed, nightFactor) {
 
   const reversing = throttle < -0.05;
 
-  if (braking) {
-    driveState.speed = THREE.MathUtils.damp(driveState.speed, 0, 4.8, dt);
+  // ============================================================
+  // GTA / REAL SPORTS DRIFTING — TRUE 2D VELOCITY + LATERAL SLIP!
+  // Hold Gas (W) + Brake/Handbrake (Space or S) + Left/Right to kick
+  // the rear tail wide sideways with continuous smoke & rubber skids!
+  // ============================================================
+  const h = suv.root.rotation.y;
+  const fx = Math.sin(h);
+  const fz = Math.cos(h);
+  const rx = Math.cos(h);
+  const rz = -Math.sin(h);
+
+  let forwardSpeed = driveState.vx * fx + driveState.vz * fz;
+  let lateralSpeed = driveState.vx * rx + driveState.vz * rz;
+
+  const isPowerDrift = !inWater && driftInput && throttle > 0.05;
+  const isPureBrake = !inWater && handbrake && throttle <= 0.05;
+
+  if (isPureBrake) {
+    forwardSpeed = THREE.MathUtils.damp(forwardSpeed, 0, 5.2, dt);
   } else if (throttle > 0.01) {
-    const accelMul = (boosting ? 1.55 : 1.0) * (inWater ? 0.55 : 1.0);
-    driveState.speed += throttle * driveState.accel * accelMul * dt;
+    const accelMul = (boosting ? 1.55 : isPowerDrift ? 0.96 : 1.0) * (inWater ? 0.55 : 1.0);
+    forwardSpeed += throttle * driveState.accel * accelMul * dt;
+    // Slight sports-drift speed cap so you hold sweeping slides & donuts smoothly!
+    if (isPowerDrift && forwardSpeed > topSpeed * 0.86) {
+      forwardSpeed = THREE.MathUtils.damp(forwardSpeed, topSpeed * 0.86, 2.2, dt);
+    }
   } else if (throttle < -0.01) {
-    driveState.speed += throttle * (driveState.accel * (inWater ? 0.55 : 0.9)) * dt;
+    forwardSpeed += throttle * (driveState.accel * (inWater ? 0.55 : 0.9)) * dt;
   } else {
-    driveState.speed = THREE.MathUtils.damp(driveState.speed, 0, driveState.friction * (inWater ? 1.35 : 0.45), dt);
+    forwardSpeed = THREE.MathUtils.damp(forwardSpeed, 0, driveState.friction * (inWater ? 1.35 : 0.45), dt);
   }
 
-  driveState.speed = THREE.MathUtils.clamp(driveState.speed, driveState.reverseMax * waterDragSpeedMul, topSpeed);
-  if (Math.abs(driveState.speed) < 0.05 && Math.abs(throttle) < 0.05) driveState.speed = 0;
+  forwardSpeed = THREE.MathUtils.clamp(forwardSpeed, driveState.reverseMax * waterDragSpeedMul, topSpeed);
 
-  driveState.steer = THREE.MathUtils.damp(driveState.steer, steerInput * 0.56, 10, dt);
-  const speedFactor = Math.min(1, Math.abs(driveState.speed) / 4.8);
-  const dirSign = driveState.speed >= 0 ? 1 : -1;
-  const turnMul = braking ? 3.5 : 2.35;
+  // Responsive steering & sports drift tail-whip yaw rate
+  driveState.steer = THREE.MathUtils.damp(driveState.steer, steerInput * 0.62, 11, dt);
+  const totalSpeed = Math.hypot(forwardSpeed, lateralSpeed);
+  const speedFactor = isPowerDrift ? Math.min(1, Math.max(0.45, totalSpeed / 4.2)) : Math.min(1, totalSpeed / 4.6);
+  const dirSign = forwardSpeed >= -0.2 ? 1 : -1;
+  const turnMul = isPowerDrift ? 3.35 : handbrake ? 2.9 : 2.3;
   suv.root.rotation.y += driveState.steer * turnMul * speedFactor * dirSign * dt;
 
-  suv.root.position.x += Math.sin(suv.root.rotation.y) * driveState.speed * dt;
-  suv.root.position.z += Math.cos(suv.root.rotation.y) * driveState.speed * dt;
+  // Extra rear tail kick-out when powersliding + steering (enables tight GTA donuts & sweeping corners!)
+  if (isPowerDrift && Math.abs(steerInput) > 0.1) {
+    lateralSpeed -= steerInput * Math.min(11, Math.max(3.5, Math.abs(forwardSpeed) * 0.48)) * dt;
+  }
+
+  // Tire Lateral Grip: high grip when cruising, loose buttery slip when GTA drifting!
+  const lateralGrip = inWater ? 6.5 : isPowerDrift ? 1.65 : handbrake ? 2.4 : 9.4;
+  lateralSpeed = THREE.MathUtils.damp(lateralSpeed, 0, lateralGrip, dt);
+  lateralSpeed = THREE.MathUtils.clamp(lateralSpeed, -17, 17);
+
+  // Reconstruct world velocity along NEW heading so inertia physically swings the rear tail wide!
+  const nh = suv.root.rotation.y;
+  const nfx = Math.sin(nh);
+  const nfz = Math.cos(nh);
+  const nrx = Math.cos(nh);
+  const nrz = -Math.sin(nh);
+  driveState.vx = nfx * forwardSpeed + nrx * lateralSpeed;
+  driveState.vz = nfz * forwardSpeed + nrz * lateralSpeed;
+  driveState.speed = forwardSpeed;
+  driveState.lateralSpeed = lateralSpeed;
+
+  if (Math.hypot(driveState.vx, driveState.vz) < 0.05 && Math.abs(throttle) < 0.05) {
+    driveState.vx = driveState.vz = driveState.speed = driveState.lateralSpeed = 0;
+  }
+
+  suv.root.position.x += driveState.vx * dt;
+  suv.root.position.z += driveState.vz * dt;
 
   // Vertical Surface, Bridge Arch, Stunt Ramp & Deep Water Sinking Physics!
   const surf = getSurfaceHeightAt(suv.root.position.x, suv.root.position.z);
@@ -900,6 +966,8 @@ function updatePhysics(dt, elapsed, nightFactor) {
   if (inWater && !wasInWater) {
     audio.playSplash(Math.min(1.4, 0.7 + Math.abs(driveState.speed) * 0.05));
     suv.spawnSplash(suv.root.position.x, world.WATER_Y, suv.root.position.z, 12);
+    driveState.vx *= 0.48;
+    driveState.vz *= 0.48;
     driveState.speed *= 0.48;
   }
   wasInWater = inWater;
@@ -981,49 +1049,84 @@ function updatePhysics(dt, elapsed, nightFactor) {
 
   checkAchievementsAndCircuit(dt);
 
-  // Drift Skid Marks & Dust (Dry Ground Only!)
+  // GTA Sports Drift Skid Marks, Billowing Twin-Tire Smoke & Mini-Turbo Exit Surge!
   driveState.dustTimer -= dt;
   driveState.skidTimer -= dt;
   const onDryGround = !inWater && driveState.y <= surf.height + 0.14;
-  const drifting = onDryGround && braking && Math.abs(driveState.speed) > 6;
+  const absLat = Math.abs(driveState.lateralSpeed);
+  const absTotal = Math.hypot(driveState.vx, driveState.vz);
+  const drifting = onDryGround && ((isPowerDrift && absTotal > 3.8) || (absLat > 2.3 && absTotal > 4.5));
+  const driftIntensity = drifting ? THREE.MathUtils.clamp((absLat + (isPowerDrift ? 3.5 : 0)) / 9.5, 0.25, 1.0) : 0;
+
+  if (drifting && absLat > 2.0) {
+    driveState.driftCharge = Math.min(1.6, driveState.driftCharge + dt);
+  } else {
+    // Release Space/Drift after a sustained sideways slide for a crisp sports exit surge!
+    if (driveState.driftCharge > 0.75 && onDryGround && throttle > 0.05) {
+      driveState.driftBoostTimer = 0.75;
+    }
+    driveState.driftCharge = 0;
+  }
+
+  const sin = Math.sin(suv.root.rotation.y);
+  const cos = Math.cos(suv.root.rotation.y);
   if (drifting && driveState.skidTimer <= 0) {
-    driveState.skidTimer = 0.045;
-    const sin = Math.sin(suv.root.rotation.y);
-    const cos = Math.cos(suv.root.rotation.y);
-    [-0.95, 0.95].forEach((side) => {
+    driveState.skidTimer = 0.028;
+    const travelYaw = absTotal > 1.2 ? Math.atan2(driveState.vx, driveState.vz) : suv.root.rotation.y;
+    [-1.08, 1.08].forEach((side) => {
       suv.stampSkid(
-        suv.root.position.x - sin * 1.45 + cos * side,
-        suv.root.position.z - cos * 1.45 - sin * side,
-        suv.root.rotation.y
+        suv.root.position.x - sin * 1.42 + cos * side,
+        suv.root.position.z - cos * 1.42 - sin * side,
+        travelYaw
       );
     });
   }
-  if (onDryGround && driveState.dustTimer <= 0 && (Math.abs(driveState.speed) > 10 || braking || boosting)) {
-    driveState.dustTimer = braking || boosting ? 0.04 : 0.1;
-    const bx = suv.root.position.x - Math.sin(suv.root.rotation.y) * 2.25;
-    const bz = suv.root.position.z - Math.cos(suv.root.rotation.y) * 2.25;
-    suv.spawnDust(
-      bx + (Math.random() - 0.5) * 0.9,
-      driveState.y + 0.25,
-      bz + (Math.random() - 0.5) * 0.9,
-      braking ? 1.35 : 0.9,
-      boosting ? 0x7ef9ff : 0xf4ecd8
-    );
+
+  if (onDryGround && driveState.dustTimer <= 0 && (drifting || absTotal > 11 || boosting)) {
+    driveState.dustTimer = drifting ? 0.028 : boosting ? 0.045 : 0.11;
+    if (drifting) {
+      // Billowing white tire smoke + warm road dust pouring out from BOTH rear tires!
+      [-1.08, 1.08].forEach((side, idx) => {
+        const wx = suv.root.position.x - sin * 1.55 + cos * side;
+        const wz = suv.root.position.z - cos * 1.55 - sin * side;
+        const smokeColor = (idx + Math.floor(elapsed * 10)) % 2 === 0 ? 0xf1f5f9 : 0xe5dcc8;
+        suv.spawnDust(
+          wx + (Math.random() - 0.5) * 0.45,
+          driveState.y + 0.24,
+          wz + (Math.random() - 0.5) * 0.45,
+          1.15 + driftIntensity * 0.65,
+          smokeColor,
+          0.72
+        );
+      });
+    } else {
+      const bx = suv.root.position.x - sin * 2.25;
+      const bz = suv.root.position.z - cos * 2.25;
+      suv.spawnDust(
+        bx + (Math.random() - 0.5) * 0.9,
+        driveState.y + 0.25,
+        bz + (Math.random() - 0.5) * 0.9,
+        0.9,
+        boosting ? 0x7ef9ff : 0xf4ecd8
+      );
+    }
   }
 
   suv.updateVisuals(dt, {
     speed: driveState.speed,
     steer: driveState.steer,
+    lateralSpeed: driveState.lateralSpeed,
     throttle,
-    braking,
+    braking: handbrake || dualPedalDrift,
+    drifting,
     reversing,
     boosting,
     airborneHeight: Math.max(0, driveState.y - surf.height),
     nightFactor,
     elapsed,
   });
-  audio.updateEngine(driveState.speed, boosting, drifting, submersion);
-  speedReadoutEl.textContent = `${Math.round(Math.abs(driveState.speed) * 3.6)} KM/H`;
+  audio.updateEngine(absTotal, boosting, driftIntensity, submersion);
+  speedReadoutEl.textContent = `${Math.round(absTotal * 3.6)} KM/H`;
 }
 
 function checkAchievementsAndCircuit(dt) {

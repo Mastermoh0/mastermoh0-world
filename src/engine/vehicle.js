@@ -340,13 +340,13 @@ export function createLuxurySUV(scene) {
 
   scene.add(root);
 
-  // Dust Particles Pool
+  // Dust & Tire Smoke Particles Pool (larger cap for thick billowing GTA drift smoke!)
   const dustParticles = [];
-  const dustGeo = new THREE.BoxGeometry(0.34, 0.34, 0.34); // Blocky Minecraft-Dungeons puff style!
-  const dustBaseMat = new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: 0.65 });
+  const dustGeo = new THREE.BoxGeometry(0.36, 0.36, 0.36);
+  const dustBaseMat = new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: 0.68 });
 
-  function spawnDust(x, y, z, scale = 1, colorHex = 0xf4ecd8) {
-    if (dustParticles.length > 52) return;
+  function spawnDust(x, y, z, scale = 1, colorHex = 0xf4ecd8, lifeSec = 0.56) {
+    if (dustParticles.length > 110) return;
     const mat = dustBaseMat.clone();
     mat.color.setHex(colorHex);
     const mesh = new THREE.Mesh(dustGeo, mat);
@@ -356,21 +356,23 @@ export function createLuxurySUV(scene) {
     scene.add(mesh);
     dustParticles.push({
       mesh,
-      life: 0.52,
-      maxLife: 0.52,
-      vy: 0.95 + Math.random() * 0.7,
+      life: lifeSec,
+      maxLife: lifeSec,
+      vy: 1.05 + Math.random() * 0.85,
+      vx: (Math.random() - 0.5) * 1.1,
+      vz: (Math.random() - 0.5) * 1.1,
     });
   }
 
-  // Ring-Buffer Tire Skid Marks
-  const MAX_SKIDS = 95;
+  // Ring-Buffer Tire Skid Marks (220 marks so long GTA powerslides & full donuts stay painted!)
+  const MAX_SKIDS = 220;
   const skidPool = [];
   let skidCursor = 0;
-  const skidGeo = new THREE.PlaneGeometry(0.34, 0.9);
+  const skidGeo = new THREE.PlaneGeometry(0.38, 1.05);
   const skidMat = new THREE.MeshBasicMaterial({
-    color: 0x0b120f,
+    color: 0x0a0e0c,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.48,
     depthWrite: false,
   });
 
@@ -392,18 +394,20 @@ export function createLuxurySUV(scene) {
     hornFlash = 0.42;
   }
 
-  function updateVisuals(dt, { speed, steer, throttle, braking, reversing, boosting, airborneHeight, nightFactor, elapsed }) {
-    frontPivots.forEach((p) => (p.rotation.y = steer * 0.82));
+  function updateVisuals(dt, { speed, steer, lateralSpeed = 0, throttle, braking, drifting = false, reversing, boosting, airborneHeight, nightFactor, elapsed }) {
+    frontPivots.forEach((p) => (p.rotation.y = steer * 0.85));
     wheelMeshes.forEach((w) => (w.rotation.x += speed * dt * 1.85));
 
-    const targetRoll = -steer * Math.min(1, Math.abs(speed) / 14) * 0.16;
+    // Dramatic GTA sports body roll leaning outward during sideways powerslides!
+    const slipRoll = THREE.MathUtils.clamp(lateralSpeed * 0.018, -0.22, 0.22);
+    const targetRoll = -steer * Math.min(1, Math.abs(speed) / 14) * 0.14 + slipRoll;
     const targetPitch =
       airborneHeight > 0.15
         ? -0.1
-        : braking && Math.abs(speed) > 2
+        : braking && !drifting && Math.abs(speed) > 2
         ? 0.09
-        : boosting
-        ? -0.08
+        : boosting || drifting
+        ? -0.075
         : -throttle * 0.045;
 
     chassisPivot.rotation.z = THREE.MathUtils.damp(chassisPivot.rotation.z, targetRoll, 9, dt);
@@ -444,11 +448,13 @@ export function createLuxurySUV(scene) {
         p.mesh.material.dispose();
         dustParticles.splice(i, 1);
       } else {
+        p.mesh.position.x += (p.vx || 0) * dt;
         p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += (p.vz || 0) * dt;
         p.mesh.rotation.y += dt * 2.4;
         const r = p.life / p.maxLife;
-        p.mesh.scale.setScalar(1 + (1 - r) * 1.45);
-        p.mesh.material.opacity = r * 0.6;
+        p.mesh.scale.setScalar(1 + (1 - r) * 1.85);
+        p.mesh.material.opacity = r * 0.68;
       }
     }
   }

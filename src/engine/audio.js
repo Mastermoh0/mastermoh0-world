@@ -123,14 +123,15 @@ export function createAudioEngine(getSharedContext) {
     return setEnabled(!enabled);
   }
 
-  function updateEngine(speed, boosting, drifting, underwater = 0) {
+  function updateEngine(speed, boosting, driftIntensity = 0, underwater = 0) {
     if (!enabled || !engineOsc1 || !ctx) return;
     const absSpd = Math.abs(speed);
-    const baseFreq = 38 + absSpd * 3.1 + (boosting ? 18 : 0);
+    const driftAmt = typeof driftIntensity === 'boolean' ? (driftIntensity ? 0.8 : 0) : Math.max(0, Math.min(1, driftIntensity));
+    const baseFreq = 38 + absSpd * 3.1 + (boosting ? 18 : 0) + driftAmt * 14;
     engineOsc1.frequency.setTargetAtTime(baseFreq * (1 - underwater * 0.28), ctx.currentTime, 0.05);
     engineOsc2.frequency.setTargetAtTime(baseFreq * 0.5, ctx.currentTime, 0.05);
     if (engineFilter) {
-      engineFilter.frequency.setTargetAtTime(210 - underwater * 120, ctx.currentTime, 0.08);
+      engineFilter.frequency.setTargetAtTime(210 + driftAmt * 85 - underwater * 120, ctx.currentTime, 0.08);
     }
     engineGain.gain.setTargetAtTime((0.024 + Math.min(0.045, absSpd * 0.0014)) * (1 - underwater * 0.35), ctx.currentTime, 0.06);
 
@@ -138,9 +139,9 @@ export function createAudioEngine(getSharedContext) {
     turboOsc.frequency.setTargetAtTime(240 + absSpd * 18, ctx.currentTime, 0.06);
     turboGain.gain.setTargetAtTime(boosting && absSpd > 6 && underwater < 0.2 ? 0.028 : 0, ctx.currentTime, 0.08);
 
-    // Tire screech while drifting at speed on dry ground
-    const screech = drifting && absSpd > 7 && underwater < 0.15 ? Math.min(0.042, (absSpd - 6) * 0.0025) : 0;
-    driftGain.gain.setTargetAtTime(screech, ctx.currentTime, 0.05);
+    // Continuous sports tire screech scaled smoothly to sideways slip intensity!
+    const screech = driftAmt > 0.05 && underwater < 0.15 ? Math.min(0.065, driftAmt * 0.058) : 0;
+    driftGain.gain.setTargetAtTime(screech, ctx.currentTime, 0.04);
   }
 
   function playSplash(intensity = 1) {
