@@ -55,6 +55,119 @@ body {
 }
 
 /* ============================================================
+   BRANDED STARTUP LOADING ANIMATION CURTAIN
+   ============================================================ */
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, #17382c 0%, #0d2019 65%, #08140f 100%);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.72s ease;
+}
+
+.boot-splash.is-done {
+  opacity: 0;
+  transform: scale(1.06);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.boot-ring-wrap {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+}
+
+.boot-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid rgba(213, 239, 134, 0.16);
+  border-top-color: var(--lime);
+  border-right-color: rgba(213, 239, 134, 0.6);
+  animation: bootSpin 1.15s cubic-bezier(0.55, 0.18, 0.45, 0.85) infinite;
+}
+
+.boot-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: #0f241d;
+  border: 2px solid var(--lime);
+  color: var(--lime);
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 36px rgba(213, 239, 134, 0.28);
+  animation: bootPulse 1.8s ease-in-out infinite;
+}
+
+.boot-brand {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(1.5rem, 3.2vw, 2.05rem);
+  font-weight: 400;
+  color: var(--paper);
+  letter-spacing: -0.02em;
+}
+
+.boot-brand em {
+  color: var(--lime);
+  font-style: italic;
+}
+
+.boot-bar {
+  width: min(240px, 68vw);
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.boot-bar span {
+  display: block;
+  width: 12%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #84cc16, #d5ef86);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.boot-status {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(243, 244, 236, 0.72);
+}
+
+@keyframes bootSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bootPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-ring, .boot-badge { animation: none; }
+}
+
+/* ============================================================
    FLOATING NOW PLAYING PILL + ACTIVE CIRCUIT TIMER HUD
    ============================================================ */
 .now-playing-pill {
@@ -1800,6 +1913,12 @@ body {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition: opacity 0.36s ease, visibility 0.36s ease;
+}
+
+.intro-overlay.is-booting {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
 }
 
 .intro-overlay.is-hidden {

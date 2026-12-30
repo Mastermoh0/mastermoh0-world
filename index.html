@@ -41,6 +41,19 @@
   </script>
 </head>
 <body>
+  <!-- Branded Startup Loading Animation Curtain (Animates while WebGL island boots!) -->
+  <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
+    <div class="boot-inner">
+      <div class="boot-ring-wrap">
+        <div class="boot-ring"></div>
+        <div class="boot-badge">M0</div>
+      </div>
+      <div class="boot-brand">Mastermoh<em>0</em> World</div>
+      <div class="boot-bar"><span id="bootBarFill"></span></div>
+      <div class="boot-status mono" id="bootStatus">BUILDING 3D ISLAND...</div>
+    </div>
+  </div>
+
   <!-- Fullscreen WebGL Canvas -->
   <div id="canvasHost" class="canvas-host" aria-label="Mastermoh0 interactive 3D driving island"></div>
 
@@ -228,13 +241,13 @@
     <div class="drawer-body" id="drawerBody"></div>
   </aside>
 
-  <!-- First-Load Welcome Overlay -->
-  <div class="intro-overlay" id="introOverlay">
+  <!-- First-Load Welcome Overlay (Reveals smoothly after startup animation + 3D camera swoop!) -->
+  <div class="intro-overlay is-booting" id="introOverlay">
     <div class="intro-card">
       <span class="intro-kicker">GITHUB.COM/MASTERMOH0 · LIVING 3D ISLAND PORTFOLIO</span>
       <h1>Welcome to<br /><em>Mastermoh0 Island.</em></h1>
       <p>
-        Cruise a luxury SUV across 5 handcrafted project cities surrounded by deep fish-filled waters, wind-flowing grass, soaring birds, drifting blossom petals, and serene acoustic cabin music.
+        Hop in with <strong>Blue Moh</strong> behind the wheel and meet <strong>Red Moh</strong> across 5 handcrafted project cities—surrounded by deep fish-filled waters, wind-flowing grass, soaring birds, and serene cabin music.
       </p>
       <div class="intro-controls-preview">
         <div><strong>Drive &amp; Stunts</strong><span>WASD/Arrows · Shift Nitro · F Jump · Space Drift · H Horn</span></div>

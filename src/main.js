@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CITIES, LANDMARKS } from './data/worldData.js';
 import { createSkyAndLighting } from './engine/skyAndLighting.js';
 import { createLuxurySUV } from './engine/vehicle.js';
+import { createCharacterSystem } from './engine/characterSystem.js';
 import { createAudioEngine } from './engine/audio.js';
 import { createCabinMusicEngine } from './engine/music.js';
 import { createWorldContext } from './engine/world/worldHelpers.js';
@@ -83,6 +84,15 @@ function getSharedAudioContext() {
   return sharedAudioCtx;
 }
 
+const bootSplash = document.getElementById('bootSplash');
+const bootBarFill = document.getElementById('bootBarFill');
+const bootStatus = document.getElementById('bootStatus');
+function setBootProgress(pct, label) {
+  if (bootBarFill) bootBarFill.style.width = `${pct}%`;
+  if (bootStatus && label) bootStatus.textContent = label;
+}
+setBootProgress(28, 'BUILDING 3D ISLAND...');
+
 // Build Core World Systems
 const sky = createSkyAndLighting(scene, isMobile);
 const audio = createAudioEngine(getSharedAudioContext);
@@ -93,10 +103,40 @@ const world = createWorldContext(scene, sky);
 buildCampusAndHub(world);
 buildAllFiveCities(world);
 buildLivingNature(world, isMobile);
+const characters = createCharacterSystem(scene, suv);
 
 // Spawn Luxury SUV at Moh Square facing North toward the winding road & arched river bridge
 suv.root.position.set(0, 0, 10);
 suv.root.rotation.y = Math.PI;
+
+// Cinematic Stepped Branded Startup Splash Curtain + Live 3D Orbital Camera Swoop!
+let startupSwoopT = 0;
+let startupActive = true;
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+camera.position.set(24, 34, 46);
+camera.lookAt(0, 2, 4);
+
+if (prefersReducedMotion) {
+  setBootProgress(100, 'READY TO DRIVE');
+  setTimeout(() => {
+    if (bootSplash) bootSplash.classList.add('is-done');
+    const intro = document.getElementById('introOverlay');
+    if (intro) intro.classList.remove('is-booting');
+  }, 150);
+} else {
+  setBootProgress(32, 'BUILDING 3D ISLAND...');
+  setTimeout(() => setBootProgress(68, 'WAKING BLUE & RED MOH...'), 380);
+  setTimeout(() => setBootProgress(94, 'TUNING CABIN MUSIC...'), 820);
+  setTimeout(() => setBootProgress(100, 'READY TO DRIVE'), 1180);
+  setTimeout(() => {
+    if (bootSplash) bootSplash.classList.add('is-done');
+    // Smooth 1.1s unobstructed 3D swoop over Blue & Red Moh before floating in Welcome Card!
+    setTimeout(() => {
+      const intro = document.getElementById('introOverlay');
+      if (intro) intro.classList.remove('is-booting');
+    }, 1150);
+  }, 1480);
+}
 
 // ============================================================
 // PERSISTENT WHISPERS (Glowing 3D Crystal Beacons in the World!)
@@ -253,6 +293,7 @@ function unlockAchievement(id, title, desc) {
     saveProgress();
   }
   audio.playCelebrate();
+  characters.triggerCelebration(2.8);
   const count = gameMenu ? gameMenu.getUnlockedCount() : unlockedAchievements.size;
   showToast(isNew ? `★ ACHIEVEMENT ${count}/${ACHIEVEMENT_DEFS.length}` : '★ BONUS', title, desc);
   if (gameMenu) gameMenu.refresh();
@@ -365,6 +406,7 @@ function startCircuit() {
   circuitTimeText.textContent = '00:00:000';
   circuitHud.classList.add('is-visible');
   circuitHud.setAttribute('aria-hidden', 'false');
+  characters.triggerCelebration(1.8);
   showToast('🏁 TIME TRIAL', 'ISLAND CIRCUIT STARTED!', 'Follow the glowing lime arrow above your SUV!');
 }
 
@@ -485,7 +527,15 @@ const gameMenu = createGameMenu({
 function closeIntro() {
   if (!introOpen) return;
   introOpen = false;
+  startupActive = false;
+  if (bootSplash) bootSplash.classList.add('is-done');
+  introOverlay.classList.remove('is-booting');
   introOverlay.classList.add('is-hidden');
+  characters.seatBlueInSUV();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    suv.spawnDust(suv.root.position.x + Math.cos(a) * 1.4, 0.5, suv.root.position.z + Math.sin(a) * 1.4, 1.0, 0x2e5bd6);
+  }
   music.start();
   audio.setEnabled(true);
   flashNowPlaying(music.getTrackName());
@@ -511,6 +561,10 @@ function triggerJump() {
 function triggerHorn() {
   suv.triggerHornFlash();
   audio.playHorn();
+  const surprised = characters.onHornNear(suv.root.position);
+  if (surprised) {
+    showToast('RED MOH', 'WHOA!!', 'You startled Red Moh with that luxury SUV horn!');
+  }
   const duck = world.easterObjects.luckyDuck;
   if (duck && Math.hypot(suv.root.position.x - duck.x, suv.root.position.z - duck.z) < 16) {
     duck.jumpPhase = 1.0;
@@ -1092,6 +1146,24 @@ const camTarget = new THREE.Vector3();
 const camLook = new THREE.Vector3();
 
 function updateCamera(dt) {
+  // Smooth Cinematic 3D Crane Swoop during startup & welcome overlay!
+  if (introOpen && startupActive) {
+    startupSwoopT = Math.min(1, startupSwoopT + dt / (prefersReducedMotion ? 0.2 : 2.3));
+    const ease = 1 - Math.pow(1 - startupSwoopT, 3);
+    const orbitAngle = (1 - ease) * 0.72 + Math.sin(clock.elapsedTime * 0.28) * 0.12 * ease;
+    const dist = THREE.MathUtils.lerp(46, isMobile ? 26 : 21, ease);
+    const height = THREE.MathUtils.lerp(34, 13.5, ease);
+    camTarget.set(
+      suv.root.position.x + Math.sin(orbitAngle) * dist,
+      height,
+      suv.root.position.z + Math.cos(orbitAngle) * dist
+    );
+    camLook.set(suv.root.position.x, 1.8, suv.root.position.z - 2.5);
+    camera.position.lerp(camTarget, 1 - Math.exp(-4.5 * dt));
+    camera.lookAt(camLook);
+    return;
+  }
+
   const boosting = !introOpen && !inspector.isOpen() && !gameMenu.isOpen() && (input.keys.boost || input.joy.boost || overclockTimer > 0);
   const targetFov = boosting && Math.abs(driveState.speed) > 10 ? 54 : 46;
   if (Math.abs(camera.fov - targetFov) > 0.05) {
@@ -1279,6 +1351,15 @@ function animate() {
   const nightFactor = sky.update(dt, suv.root.position);
   music.setNightFactor(nightFactor);
   updatePhysics(dt, elapsed, nightFactor);
+  const surfCheck = getSurfaceHeightAt(suv.root.position.x, suv.root.position.z);
+  characters.update(elapsed, dt, {
+    carPos: suv.root.position,
+    steer: driveState.steer,
+    speed: driveState.speed,
+    boosting: !introOpen && (input.keys.boost || input.joy.boost || overclockTimer > 0),
+    airborne: driveState.y - surfCheck.height > 0.35,
+    inWater: driveState.y < world.WATER_Y - 0.1,
+  });
   for (const fn of world.animatedUpdates) fn(elapsed, dt, nightFactor);
   updateCamera(dt);
   updateZonesAndCityLabel(elapsed);

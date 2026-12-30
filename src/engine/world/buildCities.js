@@ -5,6 +5,7 @@ import {
   createCircuitGroundTexture,
   createAnimatedTeleprompter,
 } from '../textures.js';
+import { createFootball } from '../characters.js';
 
 // ============================================================
 // ALL 5 HANDCRAFTED MINECRAFT-DUNGEONS-STYLE PROJECT CITIES
@@ -205,12 +206,10 @@ function buildSchoolamaCampus(ctx) {
   goal.add(postL, postR, crossbar, net);
   scene.add(goal);
 
-  const ballMesh = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.15, 1),
-    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 })
-  );
+  // Real Stitched 3D Pentagon Football from Blue/Red Moh Rig!
+  const ballMesh = createFootball();
+  ballMesh.scale.setScalar(4.1);
   ballMesh.position.set(-10, 1.15, -66.5);
-  ballMesh.castShadow = true;
   scene.add(ballMesh);
 
   const ballProp = {

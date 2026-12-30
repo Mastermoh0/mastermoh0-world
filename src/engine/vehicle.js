@@ -42,9 +42,12 @@ export function createLuxurySUV(scene) {
     metalness: 0.22,
   });
   const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x223d35,
+    color: 0x99d6c2,
     roughness: 0.08,
-    metalness: 0.85,
+    metalness: 0.25,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
   });
   const tireMat = new THREE.MeshStandardMaterial({ color: 0x181c1a, roughness: 0.9 });
   const luggageMat = new THREE.MeshStandardMaterial({
@@ -111,10 +114,19 @@ export function createLuxurySUV(scene) {
     chassisPivot.add(arch);
   });
 
-  // Panoramic Greenhouse Cabin + Structural Pillars
+  // Panoramic Greenhouse Cabin + Driver Seat Cockpit (Blue Moh sits visibly inside!)
+  const driverSeat = new THREE.Group();
+  driverSeat.position.set(0, 1.32, -0.22);
+  chassisPivot.add(driverSeat);
+
+  const steeringWheel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.038, 8, 16), trimMat);
+  steeringWheel.position.set(0, 1.54, 0.36);
+  steeringWheel.rotation.x = 0.42;
+  chassisPivot.add(steeringWheel);
+
   const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.86, 2.58), glassMat);
   cabin.position.set(0, 1.64, -0.44);
-  cabin.castShadow = true;
+  cabin.renderOrder = 3;
   chassisPivot.add(cabin);
 
   // Corner A/B/C Pillars for Real Luxury SUV Detailing
@@ -131,11 +143,19 @@ export function createLuxurySUV(scene) {
     chassisPivot.add(p);
   });
 
-  // Panoramic Roof Cap + Expedition Basket Rack + Tiny Wooden Adventure Trunk!
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.16, 2.62), bodyPaint);
-  roof.position.set(0, 2.11, -0.44);
-  roof.castShadow = true;
-  chassisPivot.add(roof);
+  // Open Panoramic Sunroof Frame (keeps luggage rack on rear roof while letting Blue Moh shine clearly!)
+  const roofBack = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.16, 1.12), bodyPaint);
+  roofBack.position.set(0, 2.11, -1.19);
+  roofBack.castShadow = true;
+  const roofFrontBar = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.16, 0.34), bodyPaint);
+  roofFrontBar.position.set(0, 2.11, 0.7);
+  roofFrontBar.castShadow = true;
+  [-0.94, 0.94].forEach((rx) => {
+    const sideBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 1.24), bodyPaint);
+    sideBar.position.set(rx, 2.11, -0.05);
+    chassisPivot.add(sideBar);
+  });
+  chassisPivot.add(roofBack, roofFrontBar);
 
   // Roof Rack Rails & Crossbars
   [-0.88, 0.88].forEach((x) => {
@@ -149,14 +169,14 @@ export function createLuxurySUV(scene) {
     chassisPivot.add(bar);
   });
 
-  // Adventure Luggage Crate & Glowing Camp Lantern on Roof Rack!
-  const trunkBox = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.34, 0.82), luggageMat);
-  trunkBox.position.set(-0.28, 2.45, -0.82);
+  // Adventure Luggage Crate & Glowing Camp Lantern on Rear Roof Panel (cleanly behind open sunroof!)
+  const trunkBox = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.32, 0.72), luggageMat);
+  trunkBox.position.set(-0.26, 2.38, -1.26);
   trunkBox.castShadow = true;
-  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.36, 0.12), trimMat);
-  strap.position.set(-0.28, 2.45, -0.82);
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.34, 0.12), trimMat);
+  strap.position.set(-0.26, 2.38, -1.26);
   const roofLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.28, 8), headlightMat);
-  roofLantern.position.set(0.46, 2.42, -0.78);
+  roofLantern.position.set(0.46, 2.36, -1.22);
   chassisPivot.add(trunkBox, strap, roofLantern);
 
   // 4-Pod LED Roof Lightbar
@@ -455,6 +475,7 @@ export function createLuxurySUV(scene) {
 
   return {
     root,
+    driverSeat,
     setPaint,
     spawnDust,
     spawnSplash,
