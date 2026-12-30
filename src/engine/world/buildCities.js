@@ -401,7 +401,7 @@ function buildFeedbackEngineLab(ctx) {
 }
 
 // ============================================================
-// CITY 3 (EAST): MOH STUDIOS TOWN (76, 22)
+// CITY 3 (EAST): MOH STUDIO TOWN (76, 22)
 // ============================================================
 function buildMohStudiosTown(ctx) {
   const { scene, mat, addCollider, addSignboard, buildDungeonsBuilding } = ctx;
@@ -415,7 +415,7 @@ function buildMohStudiosTown(ctx) {
   plaza.receiveShadow = true;
   scene.add(plaza);
 
-  // Landmark 3A: Iconic Double-Arch Moh Studios Atelier HQ (78, 11)
+  // Landmark 3A: Iconic Double-Arch Moh Studio Atelier HQ (78, 11)
   const hq = new THREE.Group();
   hq.position.set(78, 0, 11);
   const hqBase = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1.0, 5.2), mat.stone);
@@ -510,13 +510,13 @@ function buildMohStudiosTown(ctx) {
     x: 68,
     z: 33,
     rotY: Math.PI * 0.72,
-    kicker: 'MOH STUDIOS TOWN',
+    kicker: 'MOH STUDIO TOWN',
     title: 'Web & Motion Agency',
     sub: 'Adron · ORÍKÌ · Rubitec Solar',
     accent: '#d5ef86',
   });
 
-  // EASTER EGG #4: Towering 10-Block Smashable Moh Studios Brand Pyramid!
+  // EASTER EGG #4: Towering 10-Block Smashable Moh Studio Brand Pyramid!
   const bx = 76;
   const bz = 34;
   const colors = [0xd5ef86, 0x1b4c3b, 0xf2f0e6, 0xd5ef86];

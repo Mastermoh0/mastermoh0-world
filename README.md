@@ -9,7 +9,7 @@ Cruise a luxury SUV across **5 handcrafted project cities** representing real re
 - **Moh Square (Capital Hub)** — Bio, 10-pin bowling alley, Whisper Crystal Shrine & Checkered Race Start Arch.
 - **Schoolama Campus** — Next.js 14, PostgreSQL, Prisma (23 models), NextAuth OTP, Stripe billing & campus soccer pitch.
 - **Feedback Engine Lab** — React 19, Monaco Editor, Express 5, MongoDB Atlas RAG, Groq LLaMA 3 & Piston code sandbox.
-- **Moh Studios Town** — Founder-led web & motion studio showcasing Adron Homes, ORÍKÌ & Rubitec Solar redesigns.
+- **Moh Studio Town** — Founder-led web & motion studio showcasing Adron Homes, ORÍKÌ & Rubitec Solar redesigns.
 - **BMO Reserve District** — YNAB-inspired zero-based budgeting with Socket.io real-time sync & Dexie.js offline storage.
 - **Near Studio Lot** — Native Java Android offline teleprompter with live scrolling 3D glass rig & stunt jump ramp.
 

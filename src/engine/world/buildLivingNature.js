@@ -400,7 +400,7 @@ export function buildLivingNature(ctx, isMobile) {
     { x: 0, z: -64, rotY: 0.1, label: 'Schoolama Entrance' },
     { x: 42, z: -74, rotY: Math.PI / 2, label: 'North Ridge' },
     { x: 64, z: -44, rotY: -0.6, label: 'Feedback Lab' },
-    { x: 68, z: 22, rotY: -0.2, label: 'Moh Studios' },
+    { x: 68, z: 22, rotY: -0.2, label: 'Moh Studio' },
     { x: 48, z: 68, rotY: -0.9, label: 'BMO Reserve' },
     { x: 16, z: 46, rotY: -0.35, label: 'Duck Pond Curve' },
     { x: 0, z: 0, rotY: 0, label: 'Moh Square Finish' },

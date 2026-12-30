@@ -45,7 +45,7 @@ function showWebGLFallback(reason = 'WebGL is unavailable on this browser or dev
         <a href="https://www.linkedin.com/in/muhammad-ibrahim-083639260/" target="_blank" rel="noopener">LinkedIn ↗</a>
         <a href="https://github.com/Mastermoh0/schoolama" target="_blank" rel="noopener">Schoolama ↗</a>
         <a href="https://github.com/Mastermoh0/intelligent-feedback-engine" target="_blank" rel="noopener">Feedback Engine ↗</a>
-        <a href="https://mohstudio.com.ng/" target="_blank" rel="noopener">Moh Studios ↗</a>
+        <a href="https://mohstudio.com.ng/" target="_blank" rel="noopener">Moh Studio ↗</a>
         <a href="https://github.com/Mastermoh0/bmo-budget-app" target="_blank" rel="noopener">BMO Reserve ↗</a>
         <a href="https://github.com/Mastermoh0/near-teleprompter" target="_blank" rel="noopener">Near Teleprompter ↗</a>
       </div>
@@ -1179,10 +1179,10 @@ function checkAchievementsAndCircuit(dt) {
     }
   }
 
-  // #4 Moh Studios Pyramid Smash
+  // #4 Moh Studio Pyramid Smash
   if (!unlockedAchievements.has('moh-smash')) {
     if (mohBlocks.filter((b) => b.knocked).length >= 5) {
-      unlockAchievement('moh-smash', 'STUDIO PYRAMID SMASH!', 'Scattered the Moh Studios architectural blocks!');
+      unlockAchievement('moh-smash', 'STUDIO PYRAMID SMASH!', 'Scattered the Moh Studio architectural blocks!');
     }
   }
 

@@ -38,7 +38,7 @@ export const CITIES = [
   },
   {
     id: 'mohstudios',
-    name: 'Moh Studios Town',
+    name: 'Moh Studio Town',
     subtitle: 'Founder-Led Web & Motion Studio',
     color: '#a3e635',
     x: 76,
@@ -99,7 +99,7 @@ export const LANDMARKS = [
       },
     ],
     cards: [
-      { title: '5 Drivable Project Cities', desc: 'Drive north to Schoolama, northeast to Feedback Engine Lab, east to Moh Studios, southeast to BMO Reserve, or west to Near Studio Lot.', dark: true },
+      { title: '5 Drivable Project Cities', desc: 'Drive north to Schoolama, northeast to Feedback Engine Lab, east to Moh Studio, southeast to BMO Reserve, or west to Near Studio Lot.', dark: true },
       { title: '16 Achievements & Unlockable SUV Paints', desc: 'Sink with the fishes, race the 8-gate Island Circuit, plant 3D Whispers, bowl strikes, score a campus soccer goal, collect 8 BMO gold coins, and repaint your SUV live.' },
     ],
     links: [
@@ -343,14 +343,14 @@ export const LANDMARKS = [
   },
 
   // ==========================================================
-  // CITY 3: MOH STUDIOS TOWN
+  // CITY 3: MOH STUDIO TOWN
   // ==========================================================
   {
     id: 'moh-hq',
     cityId: 'mohstudios',
-    kicker: 'MOH STUDIOS TOWN · AGENCY HQ',
-    title: 'Moh Studios Double-Arch HQ',
-    shortTitle: 'Moh Studios HQ',
+    kicker: 'MOH STUDIO TOWN · AGENCY HQ',
+    title: 'Moh Studio Double-Arch HQ',
+    shortTitle: 'Moh Studio HQ',
     x: 78,
     z: 22,
     radius: 5.8,
@@ -375,7 +375,7 @@ export const LANDMARKS = [
   {
     id: 'moh-adron',
     cityId: 'mohstudios',
-    kicker: 'MOH STUDIOS · CLIENT SHOWCASE 01',
+    kicker: 'MOH STUDIO · CLIENT SHOWCASE 01',
     title: 'Adron Homes Pavilion',
     shortTitle: 'Adron Homes Demo',
     x: 92,
@@ -399,7 +399,7 @@ export const LANDMARKS = [
   {
     id: 'moh-oriki',
     cityId: 'mohstudios',
-    kicker: 'MOH STUDIOS · CLIENT SHOWCASE 02',
+    kicker: 'MOH STUDIO · CLIENT SHOWCASE 02',
     title: 'ORÍKÌ Botanical Boutique',
     shortTitle: 'ORÍKÌ Skincare Demo',
     x: 96,
@@ -423,7 +423,7 @@ export const LANDMARKS = [
   {
     id: 'moh-rubitec',
     cityId: 'mohstudios',
-    kicker: 'MOH STUDIOS · CLIENT SHOWCASE 03',
+    kicker: 'MOH STUDIO · CLIENT SHOWCASE 03',
     title: 'Rubitec Solar Micro-Grid Yard',
     shortTitle: 'Rubitec Solar Demo',
     x: 92,

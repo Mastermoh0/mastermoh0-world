@@ -113,7 +113,7 @@ export function createSkyAndLighting(scene, isMobile) {
     { x: 0, z: 0, color: 0xffd685, max: 14 },       // Moh Square
     { x: 0, z: -78, color: 0xffc46b, max: 18 },     // Schoolama Campus
     { x: 76, z: -48, color: 0x38bdf8, max: 20 },    // Feedback Engine Lab
-    { x: 82, z: 22, color: 0xd5ef86, max: 16 },     // Moh Studios Town
+    { x: 82, z: 22, color: 0xd5ef86, max: 16 },     // Moh Studio Town
     { x: 44, z: 76, color: 0xf4c150, max: 18 },     // BMO Reserve
     { x: -76, z: 8, color: 0xffb347, max: 18 },     // Near Studio Lot
   ].map((cfg) => {

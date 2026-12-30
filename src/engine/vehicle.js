@@ -4,7 +4,7 @@ import { addContactShadow, createSuvSpareBadgeTexture, createTimberPlankTexture 
 // ============================================================
 // SCULPTED FANCY LUXURY SUV V2 (G-Class / Adventure Cruiser)
 // Slatted chrome grille, rooftop expedition rack & glowing lantern,
-// Moh Studios rear spare-wheel crest, LED lightbar, nitro flames,
+// Moh Studio rear spare-wheel crest, LED lightbar, nitro flames,
 // hydraulic bunny-hop jump, night volumetric headlights & skid marks!
 // ============================================================
 
@@ -246,7 +246,7 @@ export function createLuxurySUV(scene) {
   headlightPool.position.set(0, 1.25, 6.2);
   chassisPivot.add(headlightPool);
 
-  // Rear Bumper, Taillights, Reverse Lamps & Moh Studios Spare Tire Crest (-Z)
+  // Rear Bumper, Taillights, Reverse Lamps & Moh Studio Spare Tire Crest (-Z)
   const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.34, 0.32), trimMat);
   rearBumper.position.set(0, 0.6, -2.32);
   chassisPivot.add(rearBumper);

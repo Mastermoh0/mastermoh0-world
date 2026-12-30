@@ -29,7 +29,7 @@ export const ACHIEVEMENT_DEFS = [
   { id: 'hub-bowling', title: 'Plaza Strike!', desc: 'Knock down 6+ bowling pins at Moh Square.', max: 1 },
   { id: 'schoolama-goal', title: 'Goooal! Schoolama Cup', desc: 'Score a goal with the giant soccer ball on campus.', max: 1 },
   { id: 'feedback-overclock', title: 'AI Overclock Turbo', desc: 'Link all 3 cyan energy arches in Feedback Lab.', max: 1 },
-  { id: 'moh-smash', title: 'Studio Pyramid Smash', desc: 'Blast through the Moh Studios brand block tower.', max: 1 },
+  { id: 'moh-smash', title: 'Studio Pyramid Smash', desc: 'Blast through the Moh Studio brand block tower.', max: 1 },
   { id: 'bmo-coins', title: 'Zero-Based Jackpot', desc: 'Collect all 8 spinning gold coins in BMO Reserve.', max: 1 },
   { id: 'near-jump', title: 'Action! Take Recorded!', desc: 'Launch off the Near Studio director stunt ramp.', max: 1 },
   { id: 'journey-bridge', title: 'River Bridge Crossed', desc: 'Cross the arched stone bridge over the fish river.', max: 1 },
@@ -451,7 +451,7 @@ export function createGameMenu(api) {
       contentPane.innerHTML = `
         <div class="gm-pane">
           <h2 class="gm-title gm-title-center">CIRCUIT</h2>
-          <p class="gm-copy gm-center">Race through all 8 glowing island checkpoints around Moh Square, Schoolama, Feedback Lab, Moh Studios &amp; BMO Reserve!</p>
+          <p class="gm-copy gm-center">Race through all 8 glowing island checkpoints around Moh Square, Schoolama, Feedback Lab, Moh Studio &amp; BMO Reserve!</p>
           <div class="gm-circuit-cta">
             <button class="gm-btn-accent" id="gmStartCircuitBtn">${st.circuitActive ? 'Restart Time Trial 🏁' : 'Start Island Time Trial 🏁'}</button>
           </div>
@@ -555,7 +555,7 @@ export function createGameMenu(api) {
           <ul class="gm-about-links">
             <li>Author → <a href="https://github.com/Mastermoh0" target="_blank" rel="noopener">Muhammad Al-Amin Ibrahim (@Mastermoh0)</a></li>
             <li>Email → <a href="mailto:mkmdalamin2005@gmail.com">mkmdalamin2005@gmail.com</a></li>
-            <li>Agency → <a href="https://mohstudio.com.ng" target="_blank" rel="noopener">Moh Studios (Abuja &amp; Worldwide)</a></li>
+            <li>Agency → <a href="https://mohstudio.com.ng" target="_blank" rel="noopener">Moh Studio (Abuja &amp; Worldwide)</a></li>
             <li>Engine → Three.js (MIT) · Native Web Audio API · HTML5 Gamepad API</li>
           </ul>
           <p class="gm-sig">— Mastermoh0</p>

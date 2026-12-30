@@ -89,7 +89,7 @@ export function buildCampusAndHub(ctx) {
   const roadNorth = ctx.buildCurvedRoad([[0, -14], [9, -24], [0, -36], [-8, -48], [0, -64]], 7.4, 48);
   // Journey 2 (North-East): Moh Square -> Single Clean Arched River Bridge -> Straight Clear Line to Feedback Engine Lab!
   const roadNE = ctx.buildCurvedRoad([[12, -10], [22, -13], [35, -23], [49, -34], [62, -44]], 7.2, 48);
-  // Journey 3 (East): Moh Square -> Windmill Ridge Curve -> Moh Studios Town
+  // Journey 3 (East): Moh Square -> Windmill Ridge Curve -> Moh Studio Town
   const roadEast = ctx.buildCurvedRoad([[14, 4], [30, 14], [46, 4], [60, 18], [72, 22]], 7.2, 48);
   // Journey 4 (South-East): Moh Square -> Lucky Duck Pond Glade -> BMO Reserve District
   const roadSE = ctx.buildCurvedRoad([[8, 14], [22, 28], [16, 46], [30, 58], [40, 68]], 7.0, 48);
@@ -129,7 +129,7 @@ export function buildCampusAndHub(ctx) {
   const gantryConfigs = [
     { road: roadNorth, t: 0.72, cityName: 'Schoolama Campus', subtitle: 'Next.js · Prisma · PostgreSQL', accent: '#e07a5f' },
     { road: roadNE, t: 0.74, cityName: 'Feedback Engine Lab', subtitle: 'RAG · Groq LLaMA 3 · Piston', accent: '#38bdf8' },
-    { road: roadEast, t: 0.76, cityName: 'Moh Studios Town', subtitle: 'Web Design · Motion · Showcases', accent: '#a3e635' },
+    { road: roadEast, t: 0.76, cityName: 'Moh Studio Town', subtitle: 'Web Design · Motion · Showcases', accent: '#a3e635' },
     { road: roadSE, t: 0.76, cityName: 'BMO Reserve', subtitle: 'Socket.io · Dexie Offline · YNAB', accent: '#f4c150' },
     { road: roadWest, t: 0.76, cityName: 'Near Studio Lot', subtitle: 'Native Java Android Teleprompter', accent: '#f59e0b' },
   ];
@@ -350,7 +350,7 @@ export function buildCampusAndHub(ctx) {
     { x: 0, z: 0, r: 24 },
     { x: 0, z: -76, r: 30 },     // Schoolama Campus + wide entrance quad!
     { x: 74, z: -48, r: 29 },    // Feedback Engine Lab
-    { x: 82, z: 22, r: 29 },     // Moh Studios Town
+    { x: 82, z: 22, r: 29 },     // Moh Studio Town
     { x: 44, z: 74, r: 28 },     // BMO Reserve District
     { x: -76, z: 8, r: 29 },     // Near Studio Lot
     { x: -17, z: 25, r: 12 },    // Bowling alley
